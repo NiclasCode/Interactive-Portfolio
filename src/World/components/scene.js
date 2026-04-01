@@ -1,4 +1,5 @@
 import { Color, FogExp2, Scene } from "three";
+import { SCENE } from '../constants.js';
 
 /**
  * Creates and configures the Three.js scene with a sky background and
@@ -9,9 +10,9 @@ import { Color, FogExp2, Scene } from "three";
 function createScene() {
     const scene = new Scene();
 
-    scene.background = new Color(0x87ceeb); // sky blue
+    scene.background = new Color(SCENE.BG_COLOR);
     // Exponential fog that thickens gently toward the horizon
-    scene.fog = new FogExp2(0xb0d8f0, 0.04);
+    scene.fog = new FogExp2(SCENE.FOG_COLOR, SCENE.FOG_DENSITY);
 
     return scene;
 }

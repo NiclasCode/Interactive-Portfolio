@@ -1,20 +1,9 @@
 import { BoxGeometry, Color, Mesh, MeshStandardMaterial, Quaternion, Vector3 } from 'three';
 import { Body, Box, Vec3 } from 'cannon-es';
+import { FALLING_CUBE } from '../constants.js';
 
-/** Half-size of the cube in each axis (Three.js BoxGeometry takes full size). */
-const HALF_EXTENT = 0.5;
-
-/** Full edge length of the cube. */
-const CUBE_SIZE = HALF_EXTENT * 2;
-
-/** Horizontal spawn radius — cubes appear within ±SPAWN_RADIUS on XZ. */
-const SPAWN_RADIUS = 8;
-
-/** Minimum spawn height above the ground (ground is at y = -1). */
-const SPAWN_Y_MIN = 7;
-
-/** Maximum spawn height above the ground. */
-const SPAWN_Y_MAX = 17;
+/** Full edge length of the cube, derived from the half-extent. */
+const CUBE_SIZE = FALLING_CUBE.HALF_EXTENT * 2;
 
 /** Reusable Three.js objects for copying cannon-es transforms each tick. */
 const _pos = new Vector3();
@@ -41,18 +30,18 @@ function rand(min, max) {
  */
 function createFallingCube(physicsWorld) {
     // --- Spawn position ---
-    const spawnX = rand(-SPAWN_RADIUS, SPAWN_RADIUS);
-    const spawnZ = rand(-SPAWN_RADIUS, SPAWN_RADIUS);
+    const spawnX = rand(-FALLING_CUBE.SPAWN_RADIUS, FALLING_CUBE.SPAWN_RADIUS);
+    const spawnZ = rand(-FALLING_CUBE.SPAWN_RADIUS, FALLING_CUBE.SPAWN_RADIUS);
     // Ground is at y=-1; add SPAWN_Y_MIN..MAX above it
-    const spawnY = -1 + rand(SPAWN_Y_MIN, SPAWN_Y_MAX);
+    const spawnY = -1 + rand(FALLING_CUBE.SPAWN_Y_MIN, FALLING_CUBE.SPAWN_Y_MAX);
 
     // --- Three.js mesh ---
     const geo = new BoxGeometry(CUBE_SIZE, CUBE_SIZE, CUBE_SIZE);
     const mat = new MeshStandardMaterial({
         // Random fully-saturated hue so each cube looks distinct
-        color: new Color().setHSL(Math.random(), 0.8, 0.55),
-        roughness: 0.5,
-        metalness: 0.1,
+        color: new Color().setHSL(Math.random(), FALLING_CUBE.COLOR_SATURATION, FALLING_CUBE.COLOR_LIGHTNESS),
+        roughness: FALLING_CUBE.ROUGHNESS,
+        metalness: FALLING_CUBE.METALNESS,
     });
     const mesh = new Mesh(geo, mat);
     mesh.castShadow    = true;
@@ -61,9 +50,9 @@ function createFallingCube(physicsWorld) {
     mesh.position.set(spawnX, spawnY, spawnZ);
 
     // --- cannon-es rigid body ---
-    const shape = new Box(new Vec3(HALF_EXTENT, HALF_EXTENT, HALF_EXTENT));
+    const shape = new Box(new Vec3(FALLING_CUBE.HALF_EXTENT, FALLING_CUBE.HALF_EXTENT, FALLING_CUBE.HALF_EXTENT));
     const body  = new Body({
-        mass: 1,
+        mass: FALLING_CUBE.MASS,
         shape,
         position: new Vec3(spawnX, spawnY, spawnZ),
     });

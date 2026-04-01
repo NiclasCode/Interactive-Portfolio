@@ -1,18 +1,5 @@
-import { World, Body, Plane, Vec3, SAPBroadphase } from 'cannon-es';
-
-/**
- * Fixed timestep used for cannon-es integration.
- * Keeps simulation deterministic regardless of render frame rate.
- * @type {number}
- */
-const FIXED_STEP = 1 / 60;
-
-/**
- * Maximum number of sub-steps per frame.
- * Prevents the "spiral of death" when a frame takes longer than FIXED_STEP.
- * @type {number}
- */
-const MAX_SUBSTEPS = 3;
+import { World, Body, Plane, Vec3, SAPBroadphase, Material } from 'cannon-es';
+import { PHYSICS, GROUND } from '../constants.js';
 
 /**
  * Wraps a cannon-es physics world and exposes a `tick(delta)` interface
@@ -25,9 +12,18 @@ class Physics {
     /** @type {World} The underlying cannon-es world. */
     world;
 
+    /**
+     * Shared material for the static ground plane.
+     * Expose it so other bodies (e.g. the player) can create a
+     * {@link https://pmndrs.github.io/cannon-es/docs/classes/ContactMaterial.html ContactMaterial}
+     * against the ground with custom friction/restitution values.
+     * @type {import('cannon-es').Material}
+     */
+    groundMaterial;
+
     constructor() {
         this.world = new World({
-            gravity: new Vec3(0, -20, 0),
+            gravity: new Vec3(0, PHYSICS.GRAVITY_Y, 0),
         });
 
         // SAP broadphase is more efficient than the default NaiveBroadphase
@@ -35,12 +31,13 @@ class Physics {
         this.world.broadphase = new SAPBroadphase(this.world);
 
         // Static ground plane — mass 0 = immovable
-        const groundBody = new Body({ mass: 0 });
+        this.groundMaterial = new Material('ground');
+        const groundBody = new Body({ mass: 0, material: this.groundMaterial });
         groundBody.addShape(new Plane());
         // PlaneGeometry in Three.js is XZ; cannon-es Plane is XY — rotate to match
         groundBody.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
         // Match the Three.js ground mesh position (y = -1)
-        groundBody.position.set(0, -1, 0);
+        groundBody.position.set(0, GROUND.Y, 0);
         this.world.addBody(groundBody);
     }
 
@@ -50,7 +47,7 @@ class Physics {
      * @param {number} delta — seconds since the last frame
      */
     tick(delta) {
-        this.world.step(FIXED_STEP, delta, MAX_SUBSTEPS);
+        this.world.step(PHYSICS.FIXED_STEP, delta, PHYSICS.MAX_SUBSTEPS);
     }
 }
 

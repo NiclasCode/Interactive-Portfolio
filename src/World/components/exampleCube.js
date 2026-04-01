@@ -1,4 +1,5 @@
 import { BoxGeometry, Mesh, MeshStandardMaterial, Color } from "three";
+import { EXAMPLE_CUBE } from '../constants.js';
 
 /**
  * Creates a lit, slowly-rotating placeholder cube.
@@ -7,11 +8,11 @@ import { BoxGeometry, Mesh, MeshStandardMaterial, Color } from "three";
  * @returns {Mesh}
  */
 function createExampleCube() {
-    const geo = new BoxGeometry(2, 2, 2);
+    const geo = new BoxGeometry(EXAMPLE_CUBE.SIZE, EXAMPLE_CUBE.SIZE, EXAMPLE_CUBE.SIZE);
     const mat = new MeshStandardMaterial({
-        color: new Color(0xe8c872), // warm yellow
-        roughness: 0.4,
-        metalness: 0.1,
+        color:     new Color(EXAMPLE_CUBE.COLOR),
+        roughness: EXAMPLE_CUBE.ROUGHNESS,
+        metalness: EXAMPLE_CUBE.METALNESS,
     });
 
     const mesh = new Mesh(geo, mat);
@@ -21,7 +22,7 @@ function createExampleCube() {
 
     /** @param {number} delta — seconds since last frame */
     mesh.tick = (delta) => {
-        mesh.rotation.y += delta * (Math.PI / 4); // quarter-turn per second
+        mesh.rotation.y += delta * EXAMPLE_CUBE.ROTATION_SPEED;
     };
 
     return mesh;

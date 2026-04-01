@@ -1,8 +1,8 @@
-import {Camera, PerspectiveCamera} from "three";
+import { PerspectiveCamera } from "three";
+import { CAMERA } from '../constants.js';
 
-
-export function createCamera () {
-    const camera = new PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(10, 10, 10);
+export function createCamera() {
+    const camera = new PerspectiveCamera(CAMERA.FOV, window.innerWidth / window.innerHeight, CAMERA.NEAR, CAMERA.FAR);
+    camera.position.set(CAMERA.INITIAL_X, CAMERA.INITIAL_Y, CAMERA.INITIAL_Z);
     return camera;
 }

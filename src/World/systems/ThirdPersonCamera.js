@@ -1,19 +1,12 @@
 import { Vector3 } from 'three';
+import { FOLLOW_CAM } from '../constants.js';
 
 /**
  * World-space offset from the player to the camera.
  * Mostly upward with a slight backward Z component for a gentle top-down angle
  * (~25° from vertical), giving depth cues without losing the overhead perspective.
  */
-const CAMERA_OFFSET = new Vector3(0, 16, 7);
-
-/**
- * Controls how quickly the camera closes the gap to its ideal position.
- * Used in a frame-rate-independent exponential lerp: `t = 1 - exp(-k * dt)`.
- * k = 5 → ~63 % of the way in 0.2 s, ~95 % in 0.6 s.
- * @type {number}
- */
-const LERP_FACTOR = 5;
+const CAMERA_OFFSET = new Vector3(FOLLOW_CAM.OFFSET_X, FOLLOW_CAM.OFFSET_Y, FOLLOW_CAM.OFFSET_Z);
 
 /**
  * Angled top-down follow camera.
@@ -67,7 +60,7 @@ class ThirdPersonCamera {
 
         // Frame-rate-independent exponential lerp
         // (naive `lerp(target, factor * delta)` varies with frame rate)
-        const t = 1 - Math.exp(-LERP_FACTOR * delta);
+        const t = 1 - Math.exp(-FOLLOW_CAM.LERP_FACTOR * delta);
         this.#currentPosition.lerp(idealPosition, t);
 
         this.#camera.position.copy(this.#currentPosition);

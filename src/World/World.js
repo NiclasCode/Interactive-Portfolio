@@ -51,11 +51,11 @@ class World {
         this.#loop.updatables.push(physics);
 
         // Player cube — controlled via WASD / Space / Shift
-        const player = createPlayer(inputManager);
-        this.#scene.add(player);
+        const player = createPlayer(inputManager, physics.world, physics.groundMaterial);
+        this.#scene.add(player.mesh);
 
         // Follow camera — must tick after player so it reads the updated position
-        const followCam = new ThirdPersonCamera(this.#camera, player);
+        const followCam = new ThirdPersonCamera(this.#camera, player.mesh);
 
         // Orbit controls — disabled by default, used for debug inspection
         const orbitControls = new OrbitControls(this.#camera, this.#renderer.domElement);
@@ -67,7 +67,7 @@ class World {
 
         this.#loop.updatables.push(player, followCam, orbitControls);
 
-        this.#buildGui(followCam, orbitControls, player, physics);
+        this.#buildGui(followCam, orbitControls, player.mesh, physics);
     }
 
     /**

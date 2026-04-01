@@ -1,4 +1,5 @@
 import { Mesh, PlaneGeometry, MeshStandardMaterial, Color } from "three";
+import { GROUND } from '../constants.js';
 
 /**
  * Creates a flat ground plane that receives shadows.
@@ -6,18 +7,18 @@ import { Mesh, PlaneGeometry, MeshStandardMaterial, Color } from "three";
  * @returns {Mesh}
  */
 function createGround() {
-    const geo = new PlaneGeometry(30, 30);
+    const geo = new PlaneGeometry(GROUND.SIZE, GROUND.SIZE);
     const mat = new MeshStandardMaterial({
-        color: new Color(0x567d46), // muted grass green
-        roughness: 0.9,
-        metalness: 0.0,
+        color:     new Color(GROUND.COLOR),
+        roughness: GROUND.ROUGHNESS,
+        metalness: GROUND.METALNESS,
     });
 
     const ground = new Mesh(geo, mat);
 
     // PlaneGeometry is XY-plane by default; rotate to lie flat on XZ
     ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -1; // sit just below the cube
+    ground.position.y = GROUND.Y;
     ground.receiveShadow = true;
 
     return ground;
