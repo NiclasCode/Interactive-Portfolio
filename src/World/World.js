@@ -4,12 +4,14 @@ import { createCamera }      from './systems/camera';
 import { createRenderer }    from './systems/renderer';
 import { Resizer }           from './systems/Resizer';
 import { Loop }              from './systems/Loop';
+import { Physics }           from './systems/Physics';
 import { InputManager }      from './systems/InputManager';
 import { ThirdPersonCamera } from './systems/ThirdPersonCamera';
 import { createScene }       from './components/scene';
 import { createLights }      from './components/lights';
 import { createGround }      from './components/ground';
 import { createPlayer }      from './components/player';
+import { createFallingCube } from './components/fallingCube';
 
 /**
  * Top-level orchestrator for the 3D world.
@@ -44,6 +46,10 @@ class World {
         const ground = createGround();
         this.#scene.add(ground);
 
+        // Physics world — must tick before any bodies are synced to meshes
+        const physics = new Physics();
+        this.#loop.updatables.push(physics);
+
         // Player cube — controlled via WASD / Space / Shift
         const player = createPlayer(inputManager);
         this.#scene.add(player);
@@ -61,18 +67,19 @@ class World {
 
         this.#loop.updatables.push(player, followCam, orbitControls);
 
-        this.#buildGui(followCam, orbitControls, player);
+        this.#buildGui(followCam, orbitControls, player, physics);
     }
 
     /**
-     * Creates the debug GUI panel with camera mode toggles.
+     * Creates the debug GUI panel with camera mode toggles and a cube spawner.
      * Enabling orbit controls disables the follow camera, and vice-versa.
      *
      * @param {ThirdPersonCamera} followCam
      * @param {OrbitControls} orbitControls
      * @param {import('three').Mesh} player
+     * @param {Physics} physics
      */
-    #buildGui(followCam, orbitControls, player) {
+    #buildGui(followCam, orbitControls, player, physics) {
         const gui = new GUI({ title: 'Debug' });
 
         const state = {
@@ -102,6 +109,16 @@ class World {
                 followCtrl.updateDisplay();
             }
         });
+
+        // Cube spawner — each click drops a new physics-driven cube from a random height
+        const actions = {
+            spawnCube: () => {
+                const cube = createFallingCube(physics.world);
+                this.#scene.add(cube.mesh);
+                this.#loop.updatables.push(cube);
+            },
+        };
+        gui.add(actions, 'spawnCube').name('Spawn cube');
     }
 
     /** Render a single frame (used before the loop starts). */
