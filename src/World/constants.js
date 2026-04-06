@@ -68,7 +68,7 @@ export const LIGHTS = {
 export const GROUND = {
     SIZE:      30,
     COLOR:     0x567d46,
-    ROUGHNESS: 0.9,
+    ROUGHNESS: 0.95,
     METALNESS: 0.0,
     /** World-space Y position; physics ground body must match. */
     Y: -1,
@@ -80,10 +80,41 @@ export const GROUND = {
     TEX_AO:           '/files/Grass/Grass005_4K-JPG_AmbientOcclusion.jpg',
     TEX_DISPLACEMENT: '/files/Grass/Grass005_4K-JPG_Displacement.jpg',
 
-    /** How many times the texture tiles across the ground plane. */
-    UV_REPEAT: 8,
+    /**
+     * Per-map UV repeat counts — intentionally mismatched so each map's tiling
+     * grid does not align with the others, eliminating the visible repeating cell.
+     * LCM(12, 10) = 60 → combined colour+normal pattern repeats every 0.5 wu,
+     * which is well below the viewer's perception threshold.
+     */
+    UV_REPEAT_COLOR:     12,  // albedo tile ≈ 2.5 wu — smaller, less obvious
+    UV_REPEAT_NORMAL:    10,  // mismatched from colour to destroy shared grid
+    UV_REPEAT_ROUGHNESS:  9,  // gloss cells ≈ 3.33 wu — another mismatch
+    UV_REPEAT_AO:         5,  // large 6 wu patches → reads as natural density variation
+
+    /**
+     * Per-map texture rotation in radians. Each map is rotated around the tile
+     * centre (0.5, 0.5) so individual tiles spin in place without smearing.
+     * Colour and displacement maps stay at 0 to keep grass blades axis-aligned.
+     */
+    NORMAL_ROTATION:    Math.PI / 6,   // 30° — diagonal normal grid
+    ROUGHNESS_ROTATION: Math.PI / 4,   // 45° — maximum misalignment for gloss
+    AO_ROTATION:        Math.PI / 12,  // 15° — gentle tilt on large AO patches
+
+    /**
+     * Per-vertex colour variation baked into the geometry at creation time.
+     * MeshStandardMaterial multiplies these into the albedo, breaking uniform
+     * tiling with smooth random patches of lighter/darker/yellower grass.
+     * Ranges are in linear [0, 1]; green channel spans dry-yellow to lush-green.
+     */
+    VERTEX_COLOR_RED_MIN:   0.28,
+    VERTEX_COLOR_RED_MAX:   0.50,
+    VERTEX_COLOR_GREEN_MIN: 0.55,
+    VERTEX_COLOR_GREEN_MAX: 0.80,
+    VERTEX_COLOR_BLUE_MIN:  0.14,
+    VERTEX_COLOR_BLUE_MAX:  0.25,
+
     /** Strength of the normal map effect (XY scale). */
-    NORMAL_SCALE: 1.5,
+    NORMAL_SCALE: 2.0,
     /**
      * Displacement height in world units.
      * Keep small (<0.15) to avoid visible surface popping near physics colliders.
