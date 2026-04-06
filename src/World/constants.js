@@ -72,6 +72,25 @@ export const GROUND = {
     METALNESS: 0.0,
     /** World-space Y position; physics ground body must match. */
     Y: -1,
+
+    // PBR texture paths (relative to Vite static root)
+    TEX_COLOR:        '/files/Grass/Grass005_4K-JPG_Color.jpg',
+    TEX_NORMAL:       '/files/Grass/Grass005_4K-JPG_NormalGL.jpg',
+    TEX_ROUGHNESS:    '/files/Grass/Grass005_4K-JPG_Roughness.jpg',
+    TEX_AO:           '/files/Grass/Grass005_4K-JPG_AmbientOcclusion.jpg',
+    TEX_DISPLACEMENT: '/files/Grass/Grass005_4K-JPG_Displacement.jpg',
+
+    /** How many times the texture tiles across the ground plane. */
+    UV_REPEAT: 8,
+    /** Strength of the normal map effect (XY scale). */
+    NORMAL_SCALE: 1.5,
+    /**
+     * Displacement height in world units.
+     * Keep small (<0.15) to avoid visible surface popping near physics colliders.
+     */
+    DISPLACEMENT_SCALE: 0.08,
+    /** Geometry subdivisions per side — required for displacement to have vertices to move. */
+    DISPLACEMENT_SEGMENTS: 128,
 };
 
 // ---------------------------------------------------------------------------
