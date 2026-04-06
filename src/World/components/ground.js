@@ -51,16 +51,27 @@ function loadTex(loader, path, srgb = false, repeat = GROUND.UV_REPEAT_COLOR, ro
 function createGround() {
     const loader = new TextureLoader();
 
+    // Derive actual repeat counts from the desired tile size.
+    // GRASS_TILE_SIZE is the world-space size of one grass tile — larger = bigger
+    // grass blades, fewer tiles. The base UV_REPEAT_* values encode relative ratios
+    // assuming GRASS_TILE_SIZE = 2.5 wu (the original 30 wu ground / 12 repeats).
+    // Dividing by GRASS_TILE_SIZE re-scales all counts uniformly, so their ratios —
+    // and the anti-tiling mismatch between maps — are fully preserved.
+    const repeatColor     = GROUND.UV_REPEAT_COLOR     / GROUND.GRASS_TILE_SIZE;
+    const repeatNormal    = GROUND.UV_REPEAT_NORMAL    / GROUND.GRASS_TILE_SIZE;
+    const repeatRoughness = GROUND.UV_REPEAT_ROUGHNESS / GROUND.GRASS_TILE_SIZE;
+    const repeatAo        = GROUND.UV_REPEAT_AO        / GROUND.GRASS_TILE_SIZE;
+
     // Each map uses a different repeat count and/or rotation so their tiling grids
     // never align. When all grids share the same cell, the eye locks on to the
     // repeating pattern; mismatched grids make any repeat sub-perceptual.
-    const colorMap        = loadTex(loader, GROUND.TEX_COLOR,        true,  GROUND.UV_REPEAT_COLOR,     0);
-    const normalMap       = loadTex(loader, GROUND.TEX_NORMAL,        false, GROUND.UV_REPEAT_NORMAL,    GROUND.NORMAL_ROTATION);
-    const roughnessMap    = loadTex(loader, GROUND.TEX_ROUGHNESS,     false, GROUND.UV_REPEAT_ROUGHNESS, GROUND.ROUGHNESS_ROTATION);
-    const aoMap           = loadTex(loader, GROUND.TEX_AO,            false, GROUND.UV_REPEAT_AO,        GROUND.AO_ROTATION);
+    const colorMap        = loadTex(loader, GROUND.TEX_COLOR,        true,  repeatColor,     0);
+    const normalMap       = loadTex(loader, GROUND.TEX_NORMAL,        false, repeatNormal,    GROUND.NORMAL_ROTATION);
+    const roughnessMap    = loadTex(loader, GROUND.TEX_ROUGHNESS,     false, repeatRoughness, GROUND.ROUGHNESS_ROTATION);
+    const aoMap           = loadTex(loader, GROUND.TEX_AO,            false, repeatAo,        GROUND.AO_ROTATION);
     // Displacement shares repeat+rotation with the colour map so terrain bumps
     // correlate with albedo grass blades (tall grass → lush/darker colour patch).
-    const displacementMap = loadTex(loader, GROUND.TEX_DISPLACEMENT,  false, GROUND.UV_REPEAT_COLOR,    0);
+    const displacementMap = loadTex(loader, GROUND.TEX_DISPLACEMENT,  false, repeatColor,    0);
 
     // Subdivided geometry is required for the displacement map to move vertices.
     const geo = new PlaneGeometry(

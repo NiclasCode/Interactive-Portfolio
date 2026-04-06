@@ -81,10 +81,21 @@ export const GROUND = {
     TEX_DISPLACEMENT: '/files/Grass/Grass005_4K-JPG_Displacement.jpg',
 
     /**
+     * World-space size of a single grass tile in world units.
+     * Increase to make individual grass blades appear larger (fewer tiles across
+     * the ground); decrease to make them smaller (more tiles). All per-map repeat
+     * counts are divided by this value, so their relative ratios — and therefore
+     * the anti-tiling effect — are fully preserved at any scale.
+     */
+    GRASS_TILE_SIZE: 5,
+
+    /**
      * Per-map UV repeat counts — intentionally mismatched so each map's tiling
      * grid does not align with the others, eliminating the visible repeating cell.
      * LCM(12, 10) = 60 → combined colour+normal pattern repeats every 0.5 wu,
      * which is well below the viewer's perception threshold.
+     * These base values are divided by GRASS_TILE_SIZE at runtime to get the
+     * actual repeat counts.
      */
     UV_REPEAT_COLOR:     12,  // albedo tile ≈ 2.5 wu — smaller, less obvious
     UV_REPEAT_NORMAL:    10,  // mismatched from colour to destroy shared grid
@@ -114,12 +125,12 @@ export const GROUND = {
     VERTEX_COLOR_BLUE_MAX:  0.25,
 
     /** Strength of the normal map effect (XY scale). */
-    NORMAL_SCALE: 2.0,
+    NORMAL_SCALE: 10.0,
     /**
      * Displacement height in world units.
      * Keep small (<0.15) to avoid visible surface popping near physics colliders.
      */
-    DISPLACEMENT_SCALE: 0.08,
+    DISPLACEMENT_SCALE: 0.05,
     /** Geometry subdivisions per side — required for displacement to have vertices to move. */
     DISPLACEMENT_SEGMENTS: 128,
 };
