@@ -1,53 +1,61 @@
-import { World, Body, Plane, Vec3, SAPBroadphase, Material } from 'cannon-es';
 import { PHYSICS, GROUND } from '../constants.js';
 
 /**
- * Wraps a cannon-es physics world and exposes a `tick(delta)` interface
- * so it integrates with the existing {@link Loop} updatables pattern.
+ * Wraps a Rapier physics world and exposes a `tick()` interface so it
+ * integrates with the existing {@link Loop} updatables pattern.
  *
- * Includes a static infinite ground plane matching the Three.js ground mesh
- * (y = -1, rotated to face up).
+ * Includes a static infinite ground half-space matching the Three.js ground
+ * mesh (y = GROUND.Y, normal facing up).
  */
 class Physics {
-    /** @type {World} The underlying cannon-es world. */
+    /**
+     * The underlying Rapier world.
+     * @type {import('@dimforge/rapier3d-compat').World}
+     */
     world;
 
     /**
-     * Shared material for the static ground plane.
-     * Expose it so other bodies (e.g. the player) can create a
-     * {@link https://pmndrs.github.io/cannon-es/docs/classes/ContactMaterial.html ContactMaterial}
-     * against the ground with custom friction/restitution values.
-     * @type {import('cannon-es').Material}
+     * Collider for the static ground plane. Exposed so physics-driven
+     * components (e.g. the player) can identify ground contacts by collider
+     * handle rather than by geometry heuristics.
+     * @type {import('@dimforge/rapier3d-compat').Collider}
      */
-    groundMaterial;
+    groundCollider;
 
-    constructor() {
-        this.world = new World({
-            gravity: new Vec3(0, PHYSICS.GRAVITY_Y, 0),
-        });
+    /**
+     * @param {typeof import('@dimforge/rapier3d-compat')} RAPIER
+     *   The already-initialised Rapier module (WASM init must have completed
+     *   before this constructor is called).
+     */
+    constructor(RAPIER) {
+        this.world = new RAPIER.World({ x: 0.0, y: PHYSICS.GRAVITY_Y, z: 0.0 });
 
-        // SAP broadphase is more efficient than the default NaiveBroadphase
-        // for scenes with many bodies spread across a large area.
-        this.world.broadphase = new SAPBroadphase(this.world);
+        // Use a fixed integration timestep so physics is frame-rate independent.
+        // world.step() advances exactly this many seconds per call.
+        this.world.timestep = PHYSICS.FIXED_STEP;
 
-        // Static ground plane — mass 0 = immovable
-        this.groundMaterial = new Material('ground');
-        const groundBody = new Body({ mass: 0, material: this.groundMaterial });
-        groundBody.addShape(new Plane());
-        // PlaneGeometry in Three.js is XZ; cannon-es Plane is XY — rotate to match
-        groundBody.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
-        // Match the Three.js ground mesh position (y = -1)
-        groundBody.position.set(0, GROUND.Y, 0);
-        this.world.addBody(groundBody);
+        // Static ground — a very large thin cuboid acting as the ground plane.
+        // Half-extent Y = 0.5, so body is placed 0.5 below GROUND.Y so the top
+        // surface lands exactly at GROUND.Y, matching the Three.js ground mesh.
+        const groundBodyDesc = RAPIER.RigidBodyDesc.fixed()
+            .setTranslation(0, GROUND.Y - 0.5, 0);
+        const groundBody = this.world.createRigidBody(groundBodyDesc);
+
+        // 500×1×500 cuboid — large enough that objects never fall off the edge.
+        const groundColliderDesc = RAPIER.ColliderDesc.cuboid(500, 0.5, 500);
+        this.groundCollider = this.world.createCollider(groundColliderDesc, groundBody);
     }
 
     /**
-     * Advance the physics simulation by `delta` seconds.
-     * Called each frame by {@link Loop}.
-     * @param {number} delta — seconds since the last frame
+     * Advance the physics simulation by one fixed timestep.
+     * Called each frame by {@link Loop} — must run before any bodies are
+     * synced to meshes.
+     *
+     * @param {number} _delta — provided by Loop but unused; Rapier steps by
+     *   the fixed `world.timestep` set in the constructor.
      */
-    tick(delta) {
-        this.world.step(PHYSICS.FIXED_STEP, delta, PHYSICS.MAX_SUBSTEPS);
+    tick(_delta) {
+        this.world.step();
     }
 }
 

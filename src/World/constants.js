@@ -160,12 +160,10 @@ export const EXAMPLE_CUBE = {
 // ---------------------------------------------------------------------------
 
 export const PHYSICS = {
-    /** Fixed timestep in seconds for cannon-es integration. */
-    FIXED_STEP:   1 / 60,
-    /** Maximum sub-steps per frame — prevents spiral-of-death on slow frames. */
-    MAX_SUBSTEPS: 3,
+    /** Fixed integration timestep in seconds (Rapier advances by this each step). */
+    FIXED_STEP: 1 / 60,
     /** World gravity (Y component; X and Z are always 0). */
-    GRAVITY_Y:    -20,
+    GRAVITY_Y: -20,
 };
 
 // ---------------------------------------------------------------------------

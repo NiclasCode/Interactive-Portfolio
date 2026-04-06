@@ -24,8 +24,13 @@ class World {
     #loop;
     #resizer;
 
-    /** @param {HTMLElement} container */
-    constructor(container) {
+    /**
+     * @param {HTMLElement} container
+     * @param {typeof import('@dimforge/rapier3d-compat')} RAPIER
+     *   The already-initialised Rapier module. WASM init must have completed
+     *   (via `await RAPIER.init()`) before constructing World.
+     */
+    constructor(container, RAPIER) {
         this.#camera   = createCamera();
         this.#renderer = createRenderer();
         this.#scene    = createScene();
@@ -47,11 +52,11 @@ class World {
         this.#scene.add(ground);
 
         // Physics world — must tick before any bodies are synced to meshes
-        const physics = new Physics();
+        const physics = new Physics(RAPIER);
         this.#loop.updatables.push(physics);
 
         // Player cube — controlled via WASD / Space / Shift
-        const player = createPlayer(inputManager, physics.world, physics.groundMaterial);
+        const player = createPlayer(inputManager, physics.world, physics.groundCollider, RAPIER);
         this.#scene.add(player.mesh);
 
         // Follow camera — must tick after player so it reads the updated position
@@ -113,7 +118,7 @@ class World {
         // Cube spawner — each click drops a new physics-driven cube from a random height
         const actions = {
             spawnCube: () => {
-                const cube = createFallingCube(physics.world);
+                const cube = createFallingCube(physics.world, RAPIER);
                 this.#scene.add(cube.mesh);
                 this.#loop.updatables.push(cube);
             },
